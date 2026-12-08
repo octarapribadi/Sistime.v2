@@ -1,13 +1,11 @@
 package bean;
 
-import dto.ErrorResponse;
-import entity.Skedul;
+import dto.KrsMahasiswaDto;
+import entity.KrsMahasiswa;
+import entity.User;
 import repo.KrsMahasiswaManager;
 import repo.SkedulManager;
 import repo.UserManager;
-import entity.KrsMahasiswa;
-import entity.User;
-import dto.KrsMahasiswaDto;
 
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
@@ -15,7 +13,6 @@ import javax.transaction.Transactional;
 import javax.ws.rs.NotFoundException;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @RequestScoped
@@ -31,21 +28,23 @@ public class KrsMahasiswaBean implements Serializable {
 
     public List<KrsMahasiswaDto> getKrs(long idUser){
         User user = userManager.findUserByUserId(idUser);
-        if (user != null) {
-            List<KrsMahasiswa> krsMahasiswas = krsMahasiswaManager.findKrsMahasiswaByUserId(user.getId());
-            List<KrsMahasiswaDto> krsMahasiswaDtos = new ArrayList<>();
-            krsMahasiswas.forEach(krs -> {
-                KrsMahasiswaDto krsMahasiswaDTO = new KrsMahasiswaDto();
-                krsMahasiswaDTO.setId(krs.getId());
-                krsMahasiswaDTO.setIdUser(krs.getUser().getId());
-                krsMahasiswaDTO.setIdSkedul(krs.getSkedul().getId());
-                krsMahasiswaDTO.setKeterangan(krs.getKeterangan());
-                krsMahasiswaDtos.add(krsMahasiswaDTO);
-            });
-            return krsMahasiswaDtos;
+
+        if(user==null)
+            throw new NotFoundException("Pengguna tidak ditemukan");
+
+        List<KrsMahasiswa> krsMahasiswas = krsMahasiswaManager.findKrsMahasiswaByUserId(idUser);
+        List<KrsMahasiswaDto> hasil = new ArrayList<>();
+        for (KrsMahasiswa krs : krsMahasiswas) {
+            KrsMahasiswaDto dto = new KrsMahasiswaDto();
+            dto.setId(krs.getId());
+            dto.setIdUser(idUser);
+            dto.setIdSkedul(krs.getSkedul().getId());
+            dto.setTipeSkedul(krs.getTipeSkedul());
+            dto.setKeterangan(krs.getKeterangan());
+            hasil.add(dto);
         }
-        else
-            return Collections.emptyList();
+
+        return hasil;
     }
 
     @Transactional

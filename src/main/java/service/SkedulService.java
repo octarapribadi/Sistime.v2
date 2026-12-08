@@ -3,6 +3,7 @@ package service;
 import bean.SkedulBean;
 import dto.ErrorResponse;
 import dto.SkedulDto;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
@@ -19,6 +20,9 @@ public class SkedulService {
     @Inject
     SkedulBean skedulBean;
 
+    @Inject
+    JsonWebToken token;
+
     @GET
     @RolesAllowed({"administrator","mahasiswa"})
     public Response getSkedul(@QueryParam("idSkemaKrs") Long idSkemaKrs) {
@@ -31,6 +35,24 @@ public class SkedulService {
             return Response.ok().entity(dtos).build();
         }
     }
+
+    @GET
+    @Path("/idskemakrs/{idskemakrs}")
+    @RolesAllowed({"administrator","mahasiswa"})
+    public Response getSkedulBySkemaKrs(@PathParam("idskemakrs") Long idSkemaKrs){
+        Boolean administrator = token.getGroups().contains("administrator");
+        Boolean mahasiswa = token.getGroups().contains("mahasiswa");
+        if(!administrator && !mahasiswa)
+            return Response.status(Response.Status.FORBIDDEN).build();
+
+        List<SkedulDto> dtos = skedulBean.findSkedulByIdSkemaKrs(idSkemaKrs);
+
+        if(dtos.isEmpty())
+            return Response.status(Response.Status.NOT_FOUND).entity("{}").build();
+
+        return Response.ok(dtos).build();
+    }
+
 
     @DELETE
     @RolesAllowed({"administrator"})

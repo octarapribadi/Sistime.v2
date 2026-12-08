@@ -15,4 +15,9 @@ public class StatusMahasiswaBean {
     public StatusMahasiswa getStatusMahasiswaByIdUser(Long idUser){
         return statusMahasiswaManager.findStatusMahasiswaByIdUser(idUser);
     }
+
+    public StatusMahasiswa getStatusMahasiswaByNim(String nim){
+        return statusMahasiswaManager.findStatusMahasiswaByNim(nim);
+    }
+
 }
